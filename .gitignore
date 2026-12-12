@@ -1,0 +1,34 @@
+# --- IntelliJ IDEA ---
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+/shelf/
+/workspace.xml
+
+# --- VS Code / Eclipse ---
+.vscode/
+.classpath
+.project
+.settings/
+
+# --- Maven (fichiers compilés) ---
+target/
+**/target/
+
+# --- Journaux (logs) ---
+logs/
+**/logs/
+*.log
+
+# --- Configuration locale sensible (mots de passe, clés API...) ---
+.env
+*.env
+application-local.properties
+application-local.yml
+
+# --- Fichiers système (Windows / macOS) ---
+Thumbs.db
+Desktop.ini
+.DS_Store
