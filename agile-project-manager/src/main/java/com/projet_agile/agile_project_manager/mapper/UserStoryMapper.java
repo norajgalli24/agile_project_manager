@@ -1,0 +1,48 @@
+package com.projet_agile.agile_project_manager.mapper;
+
+import com.projet_agile.agile_project_manager.dto.request.UserStoryRequest;
+import com.projet_agile.agile_project_manager.dto.response.UserStoryResponse;
+import com.projet_agile.agile_project_manager.model.UserStory;
+import org.springframework.stereotype.Component;
+
+@Component
+public class UserStoryMapper {
+
+    // Transforme UserStoryRequest en entité UserStory (l'Epic et le statut TO_DO sont gérés par l'entité/le service)
+    public UserStory toEntity(UserStoryRequest request) {
+        UserStory story = new UserStory();
+        story.setTitre(request.getTitre());
+        story.setDescription(request.getDescription());
+        story.setCriteresAcceptation(request.getCriteresAcceptation());
+        story.setPriorite(request.getPriorite());
+        story.setValeurMetier(request.getValeurMetier());
+        story.setStoryPoints(request.getStoryPoints());
+        story.setRang(request.getRang());
+        return story;
+    }
+
+    // Transforme l'entité UserStory en UserStoryResponse pour le client
+    public UserStoryResponse toResponse(UserStory story) {
+        UserStoryResponse response = new UserStoryResponse();
+        response.setId(story.getId());
+        response.setTitre(story.getTitre());
+        response.setDescription(story.getDescription());
+        response.setCriteresAcceptation(story.getCriteresAcceptation());
+        response.setPriorite(story.getPriorite());
+        response.setValeurMetier(story.getValeurMetier());
+        response.setStatut(story.getStatut());
+        response.setStoryPoints(story.getStoryPoints());
+        response.setRang(story.getRang());
+
+        if (story.getEpic() != null) {
+            response.setEpicId(story.getEpic().getId());
+            response.setEpicTitre(story.getEpic().getTitre());
+        }
+
+        if (story.getSprintBacklog() != null) {
+            response.setSprintBacklogId(story.getSprintBacklog().getId());
+        }
+
+        return response;
+    }
+}
