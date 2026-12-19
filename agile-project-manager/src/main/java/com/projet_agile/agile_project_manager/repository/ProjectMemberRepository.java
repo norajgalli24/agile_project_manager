@@ -13,4 +13,6 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Lo
 
     // Trouver le rôle d'un utilisateur sur un projet précis (règle R3 / R9)
     Optional<ProjectMember> findByUserIdAndProjectId(Long userId, Long projectId);
+    // ProjectMemberRepository  (chemin : user.id et project.id)
+    Optional<ProjectMember> findByUserIdAndProjectId(Long userId, Long projectId);
 }
