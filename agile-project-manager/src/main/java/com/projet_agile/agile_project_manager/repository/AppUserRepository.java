@@ -12,7 +12,6 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     // Vérifie rapidement si un email est déjà utilisé à l'inscription
     boolean existsByEmail(String email);
-    // AppUserRepository
-    Optional<AppUser> findByEmail(String email);
-    boolean existsByEmail(String email);
+
+
 }
