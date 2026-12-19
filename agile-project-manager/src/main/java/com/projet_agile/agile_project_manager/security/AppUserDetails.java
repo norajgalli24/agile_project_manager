@@ -9,8 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class AppUserDetails implements UserDetails {
-
-    private final Long id;
+    //cette classe adapte notre AppUser à ce que Spring Security comprend.    private final Long id;
     private final String email;
     private final String motDePasse;
 

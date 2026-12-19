@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AppUserDetailsService implements UserDetailsService {
-
+    //cette classe charge l'utilisateur
     private final AppUserRepository appUserRepository;
 
     public AppUserDetailsService(AppUserRepository appUserRepository) {

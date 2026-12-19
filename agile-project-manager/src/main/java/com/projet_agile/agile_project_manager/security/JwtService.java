@@ -11,7 +11,7 @@ import java.util.Date;
 
 @Service
 public class JwtService {
-
+//cette classe fabrique et lit les tokens
     private final SecretKey key;
     private final long expirationMs;
 
