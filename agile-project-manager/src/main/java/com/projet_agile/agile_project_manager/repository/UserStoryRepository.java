@@ -20,4 +20,11 @@ public interface UserStoryRepository extends JpaRepository<UserStory, Long> {
     List<UserStory> findByStatut(Statut statut);
 
     List<UserStory> findByPriorite(Priorite priorite);
+    // AJOUT : même chose, mais triée par rang (ordre de priorité du backlog)
+    // Toutes les stories d'un backlog, dans l'ordre de priorité.
+    // Chemin : UserStory -> epic -> productBacklog -> id
+    List<UserStory> findByEpicProductBacklogIdOrderByRangAsc(Long productBacklogId);
+    // Nombre de stories d'un backlog
+    // AJOUT : nombre de stories d'un backlog (pour calculer le rang d'une nouvelle story)
+    long countByEpicProductBacklogId(Long productBacklogId);
 }
