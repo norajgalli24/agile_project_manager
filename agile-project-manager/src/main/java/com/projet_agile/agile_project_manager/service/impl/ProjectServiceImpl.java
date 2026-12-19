@@ -7,7 +7,10 @@ import com.projet_agile.agile_project_manager.mapper.ProjectMapper;
 import com.projet_agile.agile_project_manager.model.Epic;
 import com.projet_agile.agile_project_manager.model.ProductBacklog;
 import com.projet_agile.agile_project_manager.model.Project;
+import com.projet_agile.agile_project_manager.model.ProjectMember;
+import com.projet_agile.agile_project_manager.model.enums.Role;
 import com.projet_agile.agile_project_manager.repository.ProjectRepository;
+import com.projet_agile.agile_project_manager.security.SecurityContextService;
 import com.projet_agile.agile_project_manager.service.ProjectService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,11 +29,15 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
     private final ProjectMapper projectMapper;
+    private final SecurityContextService securityContextService;
 
-    // Spring injecte le repository ET le mapper (tous deux sont des beans)
-    public ProjectServiceImpl(ProjectRepository projectRepository, ProjectMapper projectMapper) {
+    // Spring injecte le repository, le mapper et le service de contexte (tous sont des beans)
+    public ProjectServiceImpl(ProjectRepository projectRepository,
+                              ProjectMapper projectMapper,
+                              SecurityContextService securityContextService) {
         this.projectRepository = projectRepository;
         this.projectMapper = projectMapper;
+        this.securityContextService = securityContextService;
     }
 
     @Override
@@ -52,7 +59,14 @@ public class ProjectServiceImpl implements ProjectService {
         epicParDefaut.setProductBacklog(backlog);
         backlog.getEpics().add(epicParDefaut);
 
-        // 4. Un seul save : le cascade ALL enregistre backlog et Epic avec le projet
+        // 4. Le créateur devient PRODUCT_OWNER du projet (hypothèse à valider avec le prof)
+        ProjectMember createur = new ProjectMember();
+        createur.setUser(securityContextService.getCurrentUser());
+        createur.setProject(project);
+        createur.setRole(Role.PRODUCT_OWNER);
+        project.getMembers().add(createur);
+
+        // 5. Un seul save : le cascade ALL enregistre backlog, Epic et membre avec le projet
         Project saved = projectRepository.save(project);
 
         log.info("Projet créé : id={}, nom={}", saved.getId(), saved.getNom());
@@ -68,7 +82,8 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponse> getAllProjects() {
-        return projectRepository.findAll().stream()
+        // Seulement les projets dont l'utilisateur connecté est membre
+        return projectRepository.findByMembersUserId(securityContextService.getCurrentUserId()).stream()
                 .map(projectMapper::toResponse)
                 .toList();
     }
