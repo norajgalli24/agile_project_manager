@@ -83,4 +83,5 @@ public class AppUser {
     public void setMemberships(List<ProjectMember> memberships) {
         this.memberships = memberships;
     }
+
 }
