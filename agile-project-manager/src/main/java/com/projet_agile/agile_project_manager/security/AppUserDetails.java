@@ -9,7 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 public class AppUserDetails implements UserDetails {
-    //cette classe adapte notre AppUser à ce que Spring Security comprend.    private final Long id;
+    // cette classe adapte notre AppUser à ce que Spring Security comprend. private
+    // final Long id;
+    private final Long id;
     private final String email;
     private final String motDePasse;
 
@@ -40,8 +42,23 @@ public class AppUserDetails implements UserDetails {
         return email;
     }
 
-    @Override public boolean isAccountNonExpired() { return true; }
-    @Override public boolean isAccountNonLocked() { return true; }
-    @Override public boolean isCredentialsNonExpired() { return true; }
-    @Override public boolean isEnabled() { return true; }
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
+    }
 }
