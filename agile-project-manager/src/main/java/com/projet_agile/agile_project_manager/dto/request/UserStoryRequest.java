@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 // Données envoyées par le client pour créer ou modifier une User Story
 public class UserStoryRequest {
 
@@ -16,8 +18,9 @@ public class UserStoryRequest {
     @Size(max = 1000, message = "La description ne doit pas dépasser 1000 caractères")
     private String description;
 
-    @Size(max = 1000, message = "Les critères d'acceptation ne doivent pas dépasser 1000 caractères")
-    private String criteresAcceptation;
+    // Optionnel : liste des critères d'acceptation de la story (ex. ["Critère 1", "Critère 2"])
+    private List<@NotBlank(message = "Un critère d'acceptation ne peut pas être vide")
+                 @Size(max = 1000, message = "Un critère ne doit pas dépasser 1000 caractères") String> criteresAcceptation;
 
     @NotNull(message = "La priorité MoSCoW est obligatoire")
     private Priorite priorite;
@@ -52,11 +55,11 @@ public class UserStoryRequest {
         this.description = description;
     }
 
-    public String getCriteresAcceptation() {
+    public List<String> getCriteresAcceptation() {
         return criteresAcceptation;
     }
 
-    public void setCriteresAcceptation(String criteresAcceptation) {
+    public void setCriteresAcceptation(List<String> criteresAcceptation) {
         this.criteresAcceptation = criteresAcceptation;
     }
 

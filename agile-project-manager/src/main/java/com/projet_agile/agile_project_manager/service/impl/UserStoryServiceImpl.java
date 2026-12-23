@@ -5,6 +5,7 @@ import com.projet_agile.agile_project_manager.dto.response.UserStoryResponse;
 import com.projet_agile.agile_project_manager.exception.BusinessRuleException;
 import com.projet_agile.agile_project_manager.exception.ResourceNotFoundException;
 import com.projet_agile.agile_project_manager.mapper.UserStoryMapper;
+import com.projet_agile.agile_project_manager.model.CritereAcceptation;
 import com.projet_agile.agile_project_manager.model.Epic;
 import com.projet_agile.agile_project_manager.model.UserStory;
 import com.projet_agile.agile_project_manager.model.enums.Priorite;
@@ -90,10 +91,19 @@ public class UserStoryServiceImpl implements UserStoryService {
 
         story.setTitre(request.getTitre());
         story.setDescription(request.getDescription());
-        story.setCriteresAcceptation(request.getCriteresAcceptation());
         story.setPriorite(request.getPriorite());
         story.setValeurMetier(request.getValeurMetier());
         story.setStoryPoints(request.getStoryPoints());
+        // Si une liste de critères est fournie, on remplace la liste existante
+        if (request.getCriteresAcceptation() != null) {
+            story.getCriteresAcceptation().clear();
+            for (String desc : request.getCriteresAcceptation()) {
+                CritereAcceptation critere = new CritereAcceptation();
+                critere.setDescription(desc);
+                critere.setUserStory(story);
+                story.getCriteresAcceptation().add(critere);
+            }
+        }
         // Le statut et le rang ne se modifient pas ici : ils ont leurs méthodes dédiées
 
         // epicId vide = l'Epic ne change pas ; sinon on déplace (même backlog obligatoire)

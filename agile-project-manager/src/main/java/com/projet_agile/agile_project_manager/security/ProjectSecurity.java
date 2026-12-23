@@ -1,6 +1,7 @@
 package com.projet_agile.agile_project_manager.security;
 
 import com.projet_agile.agile_project_manager.model.ProjectMember;
+import com.projet_agile.agile_project_manager.repository.CritereAcceptationRepository;
 import com.projet_agile.agile_project_manager.repository.EpicRepository;
 import com.projet_agile.agile_project_manager.repository.ProductBacklogRepository;
 import com.projet_agile.agile_project_manager.repository.ProjectMemberRepository;
@@ -27,6 +28,7 @@ public class ProjectSecurity {
     private final UserStoryRepository userStoryRepository;
     private final SprintRepository sprintRepository;
     private final TaskRepository taskRepository;
+    private final CritereAcceptationRepository critereAcceptationRepository;
 
     public ProjectSecurity(SecurityContextService securityContextService,
             ProjectMemberRepository projectMemberRepository,
@@ -34,7 +36,8 @@ public class ProjectSecurity {
             EpicRepository epicRepository,
             UserStoryRepository userStoryRepository,
             SprintRepository sprintRepository,
-            TaskRepository taskRepository) {
+            TaskRepository taskRepository,
+            CritereAcceptationRepository critereAcceptationRepository) {
         this.securityContextService = securityContextService;
         this.projectMemberRepository = projectMemberRepository;
         this.productBacklogRepository = productBacklogRepository;
@@ -42,6 +45,7 @@ public class ProjectSecurity {
         this.userStoryRepository = userStoryRepository;
         this.sprintRepository = sprintRepository;
         this.taskRepository = taskRepository;
+        this.critereAcceptationRepository = critereAcceptationRepository;
     }
 
     public boolean hasRole(Long projectId, String... roles) {
@@ -71,6 +75,11 @@ public class ProjectSecurity {
     public boolean hasRoleOnTask(Long taskId, String... roles) {
         return check(taskRepository.findById(taskId)
                 .map(t -> t.getUserStory().getEpic().getProductBacklog().getProject().getId()), roles);
+    }
+
+    public boolean hasRoleOnCritere(Long critereId, String... roles) {
+        return check(critereAcceptationRepository.findById(critereId)
+                .map(c -> c.getUserStory().getEpic().getProductBacklog().getProject().getId()), roles);
     }
 
     private boolean check(Optional<Long> projectId, String[] roles) {

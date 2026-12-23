@@ -1,0 +1,11 @@
+package com.projet_agile.agile_project_manager.repository;
+
+import com.projet_agile.agile_project_manager.model.CritereAcceptation;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface CritereAcceptationRepository extends JpaRepository<CritereAcceptation, Long> {
+
+    List<CritereAcceptation> findByUserStoryId(Long userStoryId);
+}

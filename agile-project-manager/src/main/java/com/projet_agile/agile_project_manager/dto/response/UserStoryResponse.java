@@ -3,13 +3,16 @@ package com.projet_agile.agile_project_manager.dto.response;
 import com.projet_agile.agile_project_manager.model.enums.Priorite;
 import com.projet_agile.agile_project_manager.model.enums.Statut;
 
+import java.util.ArrayList;
+import java.util.List;
+
 // Données renvoyées au client pour afficher une User Story
 public class UserStoryResponse {
 
     private Long id;
     private String titre;
     private String description;
-    private String criteresAcceptation;
+    private List<CritereAcceptationResponse> criteresAcceptation = new ArrayList<>();
     private Priorite priorite;
     private Integer valeurMetier;
     private Statut statut;
@@ -46,11 +49,11 @@ public class UserStoryResponse {
         this.description = description;
     }
 
-    public String getCriteresAcceptation() {
+    public List<CritereAcceptationResponse> getCriteresAcceptation() {
         return criteresAcceptation;
     }
 
-    public void setCriteresAcceptation(String criteresAcceptation) {
+    public void setCriteresAcceptation(List<CritereAcceptationResponse> criteresAcceptation) {
         this.criteresAcceptation = criteresAcceptation;
     }
 

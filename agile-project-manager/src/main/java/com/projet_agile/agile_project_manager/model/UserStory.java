@@ -20,8 +20,9 @@ public class UserStory {
     @Column(length = 1000)
     private String description;
 
-    @Column(length = 1000)
-    private String criteresAcceptation;
+    // 1 story contient 0 ou plusieurs critères d'acceptation (composition)
+    @OneToMany(mappedBy = "userStory", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CritereAcceptation> criteresAcceptation = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -71,11 +72,11 @@ public class UserStory {
         this.description = description;
     }
 
-    public String getCriteresAcceptation() {
+    public List<CritereAcceptation> getCriteresAcceptation() {
         return criteresAcceptation;
     }
 
-    public void setCriteresAcceptation(String criteresAcceptation) {
+    public void setCriteresAcceptation(List<CritereAcceptation> criteresAcceptation) {
         this.criteresAcceptation = criteresAcceptation;
     }
 
