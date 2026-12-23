@@ -4,6 +4,8 @@ import com.projet_agile.agile_project_manager.model.ProjectMember;
 import com.projet_agile.agile_project_manager.repository.EpicRepository;
 import com.projet_agile.agile_project_manager.repository.ProductBacklogRepository;
 import com.projet_agile.agile_project_manager.repository.ProjectMemberRepository;
+import com.projet_agile.agile_project_manager.repository.SprintRepository;
+import com.projet_agile.agile_project_manager.repository.TaskRepository;
 import com.projet_agile.agile_project_manager.repository.UserStoryRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,24 +19,29 @@ import java.util.Optional;
 @Component("projectSecurity")
 @Transactional(readOnly = true)
 public class ProjectSecurity {
-    // cette classe fait l'autorisation par projet, appelée dans les @PreAuthorize
 
     private final SecurityContextService securityContextService;
     private final ProjectMemberRepository projectMemberRepository;
     private final ProductBacklogRepository productBacklogRepository;
     private final EpicRepository epicRepository;
     private final UserStoryRepository userStoryRepository;
+    private final SprintRepository sprintRepository;
+    private final TaskRepository taskRepository;
 
     public ProjectSecurity(SecurityContextService securityContextService,
-                           ProjectMemberRepository projectMemberRepository,
-                           ProductBacklogRepository productBacklogRepository,
-                           EpicRepository epicRepository,
-                           UserStoryRepository userStoryRepository) {
+            ProjectMemberRepository projectMemberRepository,
+            ProductBacklogRepository productBacklogRepository,
+            EpicRepository epicRepository,
+            UserStoryRepository userStoryRepository,
+            SprintRepository sprintRepository,
+            TaskRepository taskRepository) {
         this.securityContextService = securityContextService;
         this.projectMemberRepository = projectMemberRepository;
         this.productBacklogRepository = productBacklogRepository;
         this.epicRepository = epicRepository;
         this.userStoryRepository = userStoryRepository;
+        this.sprintRepository = sprintRepository;
+        this.taskRepository = taskRepository;
     }
 
     public boolean hasRole(Long projectId, String... roles) {
@@ -56,18 +63,27 @@ public class ProjectSecurity {
                 .map(s -> s.getEpic().getProductBacklog().getProject().getId()), roles);
     }
 
+    public boolean hasRoleOnSprint(Long sprintId, String... roles) {
+        return check(sprintRepository.findById(sprintId)
+                .map(s -> s.getProject().getId()), roles);
+    }
+
+    public boolean hasRoleOnTask(Long taskId, String... roles) {
+        return check(taskRepository.findById(taskId)
+                .map(t -> t.getUserStory().getEpic().getProductBacklog().getProject().getId()), roles);
+    }
+
     private boolean check(Optional<Long> projectId, String[] roles) {
         if (projectId.isEmpty()) {
             return false;
         }
         Long userId = securityContextService.getCurrentUserId();
-        Optional<ProjectMember> member =
-                projectMemberRepository.findByUserIdAndProjectId(userId, projectId.get());
+        Optional<ProjectMember> member = projectMemberRepository.findByUserIdAndProjectId(userId, projectId.get());
         if (member.isEmpty()) {
-            return false;            // pas membre du projet
+            return false; // pas membre du projet
         }
         if (roles.length == 0) {
-            return true;             // membre suffit
+            return true; // membre suffit
         }
         String role = member.get().getRole().name();
         return Arrays.asList(roles).contains(role);
