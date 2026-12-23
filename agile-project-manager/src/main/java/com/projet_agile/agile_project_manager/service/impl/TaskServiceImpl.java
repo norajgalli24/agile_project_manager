@@ -8,6 +8,7 @@ import com.projet_agile.agile_project_manager.mapper.TaskMapper;
 import com.projet_agile.agile_project_manager.model.AppUser;
 import com.projet_agile.agile_project_manager.model.Task;
 import com.projet_agile.agile_project_manager.model.UserStory;
+import com.projet_agile.agile_project_manager.model.enums.Statut;
 import com.projet_agile.agile_project_manager.model.enums.StatutSprint;
 import com.projet_agile.agile_project_manager.repository.AppUserRepository;
 import com.projet_agile.agile_project_manager.repository.ProjectMemberRepository;
@@ -75,16 +76,9 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public TaskResponse affecterTask(Long taskId, Long userId) {
-        Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new ResourceNotFoundException("Tâche introuvable avec l'id : " + taskId));
-
-        assignerMembre(task, userId);
-
-        Task savedTask = taskRepository.save(task);
-        log.info("Tâche id={} affectée à l'utilisateur id={}", taskId, userId);
-
-        return taskMapper.toResponse(savedTask);
+    @Transactional(readOnly = true)
+    public TaskResponse getTask(Long taskId) {
+        return taskMapper.toResponse(findTask(taskId));
     }
 
     @Override
@@ -100,6 +94,65 @@ public class TaskServiceImpl implements TaskService {
             responses.add(taskMapper.toResponse(task));
         }
         return responses;
+    }
+
+    @Override
+    public TaskResponse updateTask(Long taskId, TaskRequest request) {
+        Task task = findTaskModifiable(taskId);
+
+        task.setTitre(request.getTitre());
+        task.setDescription(request.getDescription());
+
+        if (request.getAssigneeId() != null) {
+            assignerMembre(task, request.getAssigneeId());
+        }
+
+        log.info("Tâche modifiée : id={}", taskId);
+        return taskMapper.toResponse(task);
+    }
+
+    @Override
+    public TaskResponse changerStatutTask(Long taskId, Statut statut) {
+        if (statut == null) {
+            throw new BusinessRuleException("Le statut est obligatoire");
+        }
+        Task task = findTaskModifiable(taskId);
+        Statut ancien = task.getStatut();
+        task.setStatut(statut);
+
+        log.info("Statut de la tâche id={} : {} -> {}", taskId, ancien, statut);
+        return taskMapper.toResponse(task);
+    }
+
+    @Override
+    public TaskResponse affecterTask(Long taskId, Long userId) {
+        Task task = findTaskModifiable(taskId);
+
+        assignerMembre(task, userId);
+
+        log.info("Tâche id={} affectée à l'utilisateur id={}", taskId, userId);
+        return taskMapper.toResponse(task);
+    }
+
+    @Override
+    public void deleteTask(Long taskId) {
+        Task task = findTaskModifiable(taskId);
+        taskRepository.delete(task);
+        log.info("Tâche supprimée : id={}", taskId);
+    }
+
+    private Task findTask(Long taskId) {
+        return taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tâche introuvable avec l'id : " + taskId));
+    }
+
+    private Task findTaskModifiable(Long taskId) {
+        Task task = findTask(taskId);
+        if (task.getUserStory().getSprintBacklog() != null
+                && task.getUserStory().getSprintBacklog().getSprint().getStatut() == StatutSprint.TERMINE) {
+            throw new BusinessRuleException("Impossible de modifier une tâche d'un sprint terminé");
+        }
+        return task;
     }
 
     // Méthode interne partagée : vérifie que l'utilisateur existe et qu'il est membre du projet

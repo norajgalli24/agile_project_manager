@@ -39,6 +39,18 @@ public class SprintController {
         return ResponseEntity.ok(sprintService.getSprintsByProject(projectId));
     }
 
+    @GetMapping("/sprints/{sprintId}")
+    public ResponseEntity<SprintResponse> getSprint(@PathVariable Long sprintId) {
+        log.debug("GET /api/sprints/{}", sprintId);
+        return ResponseEntity.ok(sprintService.getSprint(sprintId));
+    }
+
+    @GetMapping("/sprints/{sprintId}/user-stories")
+    public ResponseEntity<List<UserStoryResponse>> getUserStoriesBySprint(@PathVariable Long sprintId) {
+        log.debug("GET /api/sprints/{}/user-stories", sprintId);
+        return ResponseEntity.ok(sprintService.getUserStoriesBySprint(sprintId));
+    }
+
     @PostMapping("/sprints/{sprintId}/user-stories/{userStoryId}")
     public ResponseEntity<UserStoryResponse> choisirUserStory(@PathVariable Long sprintId,
                                                               @PathVariable Long userStoryId) {
@@ -51,5 +63,24 @@ public class SprintController {
                                                                       @RequestBody List<Long> userStoryIds) {
         log.debug("POST /api/sprints/{}/user-stories", sprintId);
         return ResponseEntity.ok(sprintService.choisirUserStories(sprintId, userStoryIds));
+    }
+
+    @DeleteMapping("/sprints/{sprintId}/user-stories/{userStoryId}")
+    public ResponseEntity<UserStoryResponse> retirerUserStory(@PathVariable Long sprintId,
+                                                              @PathVariable Long userStoryId) {
+        log.debug("DELETE /api/sprints/{}/user-stories/{}", sprintId, userStoryId);
+        return ResponseEntity.ok(sprintService.retirerUserStory(sprintId, userStoryId));
+    }
+
+    @PatchMapping("/sprints/{sprintId}/start")
+    public ResponseEntity<SprintResponse> demarrerSprint(@PathVariable Long sprintId) {
+        log.debug("PATCH /api/sprints/{}/start", sprintId);
+        return ResponseEntity.ok(sprintService.demarrerSprint(sprintId));
+    }
+
+    @PatchMapping("/sprints/{sprintId}/close")
+    public ResponseEntity<SprintResponse> cloturerSprint(@PathVariable Long sprintId) {
+        log.debug("PATCH /api/sprints/{}/close", sprintId);
+        return ResponseEntity.ok(sprintService.cloturerSprint(sprintId));
     }
 }
